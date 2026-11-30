@@ -10,6 +10,7 @@
 <p align="center"><b>留住声音、照片，以及生活里值得记下的小事。</b></p>
 
 <p align="center">
+  <a href="https://github.com/SonghaiFan/syuze">GitHub</a> ·
   <a href="https://syuze.songhai.site">在线体验</a> ·
   <a href="#本地运行">本地运行</a> ·
   <a href="docs/asset-items.md">素材架构</a> ·

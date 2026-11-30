@@ -10,6 +10,7 @@
 <p align="center"><b>Keep the voices, photographs and little moments that make a life.</b></p>
 
 <p align="center">
+  <a href="https://github.com/SonghaiFan/syuze">GitHub</a> ·
   <a href="https://syuze.songhai.site">Live app</a> ·
   <a href="#run-locally">Run locally</a> ·
   <a href="docs/asset-items.md">Assets architecture</a> ·
