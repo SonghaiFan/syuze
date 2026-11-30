@@ -1,0 +1,760 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* One palette for landing, capture and board: the shell names alias the --fb-* values. */
+  --background: var(--fb-canvas);
+  --surface: var(--fb-surface);
+  --surface-soft: var(--fb-active);
+  --foreground: var(--fb-ink);
+  --muted: var(--fb-ink-muted);
+  --line: #e3e0d7;
+  --line-strong: #d3cfc3;
+  --accent: #002fa7;
+  --accent-soft: var(--fb-hover);
+  --signal: #b4573a;
+  --signal-soft: #f3e6dd;
+  --success: #5c7a5f;
+  --danger: #a4412f;
+  --font-sans: "Inter", ui-sans-serif, -apple-system, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Segoe UI", sans-serif;
+  --font-serif: "Iowan Old Style", "Charter", "Source Serif Pro", "Songti SC", Georgia, serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ── Fabula design tokens (--fb-*) ─────────────────────────────────────────
+     The vendored Spatial CSS redefines --surface, --accent and --ink on :root,
+     so every shared board token carries the --fb- prefix. Values below mirror
+     what the canvas already renders; AGENTS.md → "Visual system" explains them. */
+
+  /* Palette: warm off-white paper, near-black warm ink. Cards are a shade lighter than the canvas. */
+  --fb-canvas: #f4f1ea;
+  --fb-surface: #fcfbf8;
+  --fb-ink: #1f1e1b;
+  --fb-ink-muted: #75716a;
+  --fb-ink-faint: #98948b;
+  --fb-glass-bg: #fbfaf6d6;
+  --fb-glass-border: #ffffff80;
+  --fb-panel-bg: #fcfbf8f2;
+  --fb-glass-blur: 24px;
+  --fb-hover: #8a7f6a14;
+  --fb-active: #8a7f6a10;
+  --fb-field: #8a7f6a14;
+  --fb-focus: #529fe2;
+  --fb-toolbar-bg: #1f1e1b;
+  --fb-toolbar-ink: #ebe8e0;
+
+  /* Radius: 8 controls · 12 popups & tables · 17 panels · 20 dialogs · pill. */
+  --fb-radius-control: 8px;
+  --fb-radius-card: 12px;
+  --fb-radius-panel: 17px;
+  --fb-radius-dialog: 20px;
+  --fb-radius-pill: 999px;
+
+  /* Elevation: panels float softly; cards are hairline-flat until hovered. */
+  --fb-shadow-chrome: 0 1px 4px #3a342806;
+  --fb-shadow-panel: 0 12px 35px #3a342814;
+  --fb-shadow-popup: 0 15px 40px #3a342826;
+  --fb-shadow-card: 0 3px 7px #3a342808, 0 10px 20px #3a342806;
+  --fb-shadow-toolbar: 0 10px 15px #1118, 0 2px 3px #0002;
+
+  /* Type: 11 caption · 13 body & controls · 14 panel title · 17 reading. */
+  --fb-text-caption: 11px;
+  --fb-text-body: 13px;
+  --fb-text-title: 14px;
+  --fb-text-reading: 17px;
+
+  /* Layout: chrome insets and the band panels live in (below top bar, above bottom controls). */
+  --fb-inset: 24px;
+  --fb-panel-top: 76px;
+  --fb-panel-bottom: 90px;
+  --fb-panel-width: min(24rem, calc(100vw - 2 * var(--fb-inset)));
+  --fb-row-height: 40px;
+  --fb-control-size: 36px;
+
+  /* Motion: 150 hover · 220 state · 500 folder/stack flight. Honour reduced motion. */
+  --fb-dur-fast: 150ms;
+  --fb-dur: 220ms;
+  --fb-dur-slow: 500ms;
+  --fb-ease-flight: cubic-bezier(0.22, 0.8, 0.25, 1);
+
+  /* Stacking: canvas 0 · chrome 10–20 · rails 35–45 · panels 50–65 · overlays 70+. */
+  --fb-z-chrome: 10;
+  --fb-z-popup: 20;
+  --fb-z-rail: 35;
+  --fb-z-panel: 50;
+  --fb-z-sheet: 65;
+  --fb-z-stage: 70;
+  --fb-z-toast: 100;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --fb-inset: 14px;
+    --fb-panel-top: 65px;
+    --fb-panel-bottom: 132px;
+  }
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.003em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  border-color: var(--line);
+}
+
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fb-focus);
+  outline-offset: 3px;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.app-canvas {
+  background: var(--background);
+}
+
+/* A single hairline surface; no heavy shadows anywhere. */
+.panel-surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(28, 28, 26, 0.03), 0 12px 32px -16px rgba(28, 28, 26, 0.12);
+}
+
+/* Glass surface shared with the Spatial chrome (.glass); keep both on --fb-glass-*. */
+.floating {
+  background: var(--fb-glass-bg);
+  backdrop-filter: blur(var(--fb-glass-blur));
+  -webkit-backdrop-filter: blur(var(--fb-glass-blur));
+  border: 1px solid var(--fb-glass-border);
+  box-shadow: var(--fb-shadow-chrome);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40;
+    color: var(--foreground);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+  .btn-primary {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--foreground) 85%, white);
+  }
+  .btn-outline {
+    border: 1px solid var(--line-strong);
+    background: var(--fb-glass-bg);
+  }
+  .btn-lg {
+    @apply h-11 px-6 text-sm;
+  }
+  .input {
+    @apply w-full border px-3 py-2.5 text-sm outline-none transition-colors;
+    border-radius: var(--fb-radius-control);
+    border-color: transparent;
+    background: var(--fb-field);
+  }
+  .input:focus {
+    border-color: var(--fb-focus);
+  }
+  .input::placeholder {
+    color: var(--muted);
+  }
+
+  /* Side panels (Folders, Library…). Same shape as the Spatial #panel (Phases):
+     glass, 17px radius, 14px title, 40px rows. Compose via <Panel> in components/ui,
+     which adds the .floating glass and .animate-pop entrance. */
+  .fb-panel {
+    @apply fixed flex flex-col overflow-hidden;
+    z-index: var(--fb-z-panel);
+    top: var(--fb-panel-top);
+    bottom: var(--fb-panel-bottom);
+    right: var(--fb-inset);
+    width: var(--fb-panel-width);
+    background: var(--fb-panel-bg);
+    border-radius: var(--fb-radius-panel);
+    box-shadow: var(--fb-shadow-panel);
+    color: var(--fb-ink);
+    font-size: var(--fb-text-body);
+  }
+  .fb-panel-header {
+    @apply flex items-center justify-between gap-2;
+    padding: 19px 12px 12px 20px;
+  }
+  .fb-panel-title {
+    font-size: var(--fb-text-title);
+    font-weight: 500;
+  }
+  .fb-panel-body {
+    @apply flex-1 overflow-y-auto;
+    padding-bottom: 12px;
+  }
+  .fb-panel-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+    color: var(--fb-ink-faint);
+  }
+  /* Transient status/error lines above the bottom controls, stacked by <NoticeProvider>. Pair .fb-notice with .floating. */
+  .fb-notices {
+    @apply fixed left-1/2 -translate-x-1/2 flex flex-col-reverse items-center;
+    z-index: var(--fb-z-panel);
+    bottom: 76px;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .fb-notice {
+    pointer-events: auto;
+    max-width: min(38rem, calc(100vw - 2 * var(--fb-inset)));
+    padding: 8px 14px;
+    border-radius: var(--fb-radius-card);
+    font-size: var(--fb-text-body);
+    color: var(--fb-ink-muted);
+  }
+  .fb-icon-btn {
+    @apply inline-flex shrink-0 items-center justify-center rounded-full;
+    width: var(--fb-control-size);
+    height: var(--fb-control-size);
+    color: var(--fb-ink-muted);
+    transition: background-color var(--fb-dur-fast) ease, color var(--fb-dur-fast) ease;
+  }
+  .fb-icon-btn:hover:not(:disabled) {
+    background: var(--fb-hover);
+    color: var(--fb-ink);
+  }
+  .fb-row {
+    @apply flex items-center justify-between gap-3;
+    min-height: var(--fb-row-height);
+    padding: 4px 12px 4px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .fb-row:hover {
+    background: var(--fb-active);
+  }
+  .fb-row-action {
+    @apply shrink-0 rounded-md disabled:opacity-30;
+    min-height: var(--fb-row-height);
+    padding: 0 10px;
+    color: var(--fb-ink-faint);
+  }
+  .fb-row-action:hover:not(:disabled) {
+    color: var(--fb-ink);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 600ms var(--ease) both;
+}
+
+.animate-pop {
+  animation: pop-in 220ms var(--ease) both;
+}
+
+.animate-fade {
+  animation: fade-in 300ms var(--ease) both;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.35); opacity: 0; }
+}
+
+.recording-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--signal);
+  animation: breathe 1.8s ease-in-out infinite;
+  z-index: -1;
+}
+
+/* Quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Assets canvas (DOM engine) ───────────────────────────────────────────── */
+.cv-viewport {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  outline: none;
+  background: var(--background);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cv-viewport.cv-hand { cursor: grab; }
+.cv-viewport.cv-panning { cursor: grabbing; }
+.cv-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.cv-viewport:not(.cv-nodots) .cv-world::before {
+  content: "";
+  position: absolute;
+  left: -60000px;
+  top: -60000px;
+  width: 120000px;
+  height: 120000px;
+  background-image: radial-gradient(circle, rgba(28, 28, 26, 0.17) 1.1px, transparent 1.4px);
+  background-size: 40px 40px;
+}
+.cv-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  isolation: isolate;
+  transition: opacity 0.22s ease, filter 0.22s ease;
+}
+.cv-item.cv-zone { pointer-events: none; }
+.cv-zone {
+  border: 1px dashed var(--line-strong);
+  border-radius: 20px;
+}
+.cv-zone .cv-zone-label,
+.cv-zone .cv-zone-count {
+  position: absolute;
+  top: 9px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.cv-zone .cv-zone-label { left: 14px; }
+.cv-zone .cv-zone-count { right: 14px; }
+.cv-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(28, 28, 26, 0.05), 0 8px 20px -14px rgba(28, 28, 26, 0.22);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.cv-item:hover .cv-surface {
+  box-shadow: 0 2px 4px rgba(28, 28, 26, 0.05), 0 16px 32px -14px rgba(28, 28, 26, 0.3);
+}
+.cv-card-surface,
+.cv-image-surface { border-radius: 6px; padding: 0; background: transparent; }
+.cv-card-surface { border: 0; }
+.cv-image-surface { padding: 5px; background: #fff; }
+.cv-card-surface img,
+.cv-image-surface img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; border-radius: 3px; }
+.cv-image-surface img { object-fit: cover; }
+.cv-note-text {
+  margin: 0;
+  padding: 12px 14px 26px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  height: 100%;
+  overflow: hidden;
+  color: var(--foreground);
+}
+.cv-note-text.placeholder { color: var(--muted); }
+.cv-note-text.clamp { height: auto; max-height: calc(100% - 44px); }
+.cv-editor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px 26px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--foreground);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cv-tag {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.cv-image-surface .cv-tag { display: none; }
+.cv-selected::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1.5px solid var(--foreground);
+  border-radius: 13px;
+  pointer-events: none;
+  z-index: 2;
+}
+.cv-card.cv-selected::before { border-radius: 9px; }
+.cv-handle {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: #fff;
+  border: 1.5px solid var(--foreground);
+  cursor: nwse-resize;
+  z-index: 3;
+}
+.cv-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  color: var(--foreground);
+  pointer-events: none;
+  z-index: 1;
+}
+.cv-stacked .cv-surface { box-shadow: 0 1px 3px rgba(28, 28, 26, 0.12), 0 12px 24px -14px rgba(28, 28, 26, 0.3); }
+.cv-spread .cv-surface { box-shadow: 0 6px 14px rgba(28, 28, 26, 0.08), 0 24px 48px -16px rgba(28, 28, 26, 0.28); }
+.cv-muted { opacity: 0.12; filter: saturate(0.4); }
+.cv-drop-target .cv-surface { box-shadow: 0 0 0 1.5px var(--signal), 0 14px 30px -14px rgba(180, 87, 58, 0.5); }
+.cv-enter { animation: fade-in 0.24s ease both; }
+.cv-marquee {
+  position: absolute;
+  background: rgba(28, 28, 26, 0.04);
+  border: 1px solid rgba(28, 28, 26, 0.45);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.cv-guides { position: absolute; inset: 0; pointer-events: none; }
+.cv-guide { position: absolute; background: var(--signal); opacity: 0.7; }
+.cv-guide.v { top: 0; bottom: 0; width: 1px; }
+.cv-guide.h { left: 0; right: 0; height: 1px; }
+.cv-drop-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: max-content;
+  bottom: 96px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--foreground);
+  color: var(--background);
+  pointer-events: none;
+  animation: pop-in 0.18s var(--ease) both;
+}
+.cv-voice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 20px);
+  margin: 10px 10px 0;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+.cv-voice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+}
+.cv-voice-line { position: relative; flex: 1; height: 1px; background: var(--line-strong); }
+.cv-voice-fill { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--foreground); }
+.cv-voice-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.cv-voice.unavailable .cv-voice-time { color: var(--danger); }
+
+/* ── Memoir (Phase 4) ─────────────────────────────────────────────────────────
+   A bound hardcover: blue cloth boards, a page block with real thickness, a two-page
+   spread whose leaves turn on the spine. Choreography (springs from src/spatial) lives in
+   MemoirBook.tsx; pages are flowed by memoir/paginate.ts. This block holds the physical
+   look only: paper, cloth, gutter and page-turn shading are the one place soft shading is
+   allowed, because the book is content, not chrome. */
+.memoir {
+  --page-w: 460px;
+  --page-h: 640px;
+  --page-px: 40px;
+  --memoir-fs: var(--fb-text-reading);
+  --board: 5px;
+  --cloth: color-mix(in srgb, var(--accent) 92%, var(--fb-ink));
+  --cloth-edge: color-mix(in srgb, var(--accent) 60%, var(--fb-ink));
+  --gutter: color-mix(in srgb, var(--fb-ink) 13%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: var(--fb-z-panel);
+  color: var(--fb-ink);
+  isolation: isolate;
+  overflow: hidden;
+}
+@media (max-width: 600px) { .memoir { --memoir-fs: 16px; } }
+.memoir[data-leaving="true"] { animation: memoir-out 460ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes memoir-out { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .memoir[data-leaving="true"] { animation: none; } }
+.memoir-veil { position: absolute; inset: 0; background: var(--fb-canvas); }
+.memoir[data-phase="gather"] .memoir-veil, .memoir[data-phase="closed"] .memoir-veil { opacity: 0; }
+.memoir-progress { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; transition: transform var(--fb-dur-slow) var(--fb-ease-flight); z-index: 1; pointer-events: none; }
+
+.memoir-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 52px 0 84px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.memoir-stage:active { cursor: grabbing; }
+.memoir-book { position: relative; width: calc(var(--page-w) * 2); height: var(--page-h); }
+.memoir[data-mode="single"] .memoir-book { width: var(--page-w); }
+.memoir-leaves { position: absolute; inset: 0; perspective: 2600px; z-index: 1; }
+.memoir[data-phase="gather"] .memoir-leaves { opacity: 0; }
+
+/* Leaves: the right half of the book, hinged on the spine; a turned leaf lies on the left. */
+.memoir-leaf { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; transform-origin: 0 50%; transform-style: preserve-3d; }
+.memoir[data-mode="single"] .memoir-leaf { left: 0; width: 100%; }
+.memoir-face { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; background: var(--fb-surface); border: 1px solid var(--line); border-radius: calc(var(--fb-radius-control) / 2); backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 48px var(--page-px) 52px; }
+.memoir-face.back { transform: rotateY(180deg); }
+.memoir[data-mode="single"] .memoir-face.back { display: none; }
+.memoir-leaf[data-i="0"] .memoir-face { inset: calc(var(--board) * -1) calc(var(--board) * -1) calc(var(--board) * -1) 0; padding: 0; border: 0; background: none; border-radius: 0 calc(var(--fb-radius-control) / 2) calc(var(--fb-radius-control) / 2) 0; }
+.memoir-leaf[data-i="0"] .memoir-face.back { border-radius: calc(var(--fb-radius-control) / 2) 0 0 calc(var(--fb-radius-control) / 2); }
+/* Gutter: paper curves into the spine, so each page darkens toward it. */
+.memoir-leaf:not([data-i="0"]) .memoir-face.front::after, .memoir-leaf:not([data-i="0"]) .memoir-face.back::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.memoir-leaf:not([data-i="0"]) .memoir-face.front::after { background: linear-gradient(to right, var(--gutter), transparent 15%); }
+.memoir-leaf:not([data-i="0"]) .memoir-face.back::after { background: linear-gradient(to left, var(--gutter), transparent 15%); }
+/* Shade follows the turn: darkest when the leaf stands edge-on, driven by the same spring. */
+.memoir-shade { position: absolute; inset: 0; background: var(--fb-ink); opacity: 0; pointer-events: none; z-index: 3; }
+
+/* Cloth boards: hardcover in the brand blue, with a hinge groove and a debossed title. */
+.memoir-cloth {
+  background-color: var(--cloth);
+  background-image: repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #00000008 0 1px, transparent 1px 3px);
+  border: 1px solid var(--cloth-edge);
+}
+.memoir-fill { position: absolute; inset: 0; border-radius: inherit; }
+.memoir-board { position: absolute; top: calc(var(--board) * -1); bottom: calc(var(--board) * -1); left: 50%; right: calc(var(--board) * -1); border-radius: 0 calc(var(--fb-radius-control) / 2) calc(var(--fb-radius-control) / 2) 0; z-index: 0; }
+.memoir[data-mode="single"] .memoir-board { left: 0; }
+.memoir-endpaper { position: absolute; inset: 8px 8px 8px 0; background: var(--fb-canvas); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+.memoir-endpaper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, var(--gutter), transparent 15%); }
+.memoir-face.back .memoir-endpaper { inset: 8px 0 8px 8px; }
+.memoir-face.back .memoir-endpaper::after { background: linear-gradient(to left, var(--gutter), transparent 15%); }
+.memoir-cover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 40px 32px 30px 52px; color: var(--fb-canvas); }
+.memoir-cover small { font-size: var(--fb-text-caption); letter-spacing: 0.08em; opacity: 0.72; }
+.memoir-cover > small:last-child { letter-spacing: 0; opacity: 0.55; }
+.memoir-groove { position: absolute; left: 22px; top: 0; bottom: 0; width: 8px; border-left: 1px solid #0000002e; border-right: 1px solid #ffffff1f; background: linear-gradient(to right, #00000024, transparent); }
+.memoir-cover-title { font-size: clamp(26px, calc(var(--page-w) * 0.085), 36px); line-height: 1.25; margin-bottom: 14px; text-shadow: 0 1px 0 #00000040, 0 -1px 0 #ffffff1a; }
+.memoir-cover-title::after { content: ""; display: block; width: 36px; height: 1px; margin-top: 18px; background: currentColor; opacity: 0.5; }
+.memoir-cover-sub { font-size: var(--fb-text-title); opacity: 0.8; }
+
+/* Page block thickness and the book's contact shadow on the table. */
+.memoir-edge { position: absolute; top: 3px; bottom: 3px; z-index: 2; transition: width var(--fb-dur-slow) var(--fb-ease-flight); background: repeating-linear-gradient(to right, var(--fb-surface) 0 1px, var(--line) 1px 2px); }
+.memoir-edge.right { left: 100%; width: var(--edge-r, 0px); }
+.memoir-edge.left { right: 50%; width: var(--edge-l, 0px); margin-right: var(--page-w); }
+.memoir[data-mode="single"] .memoir-edge.left { display: none; }
+.memoir[data-mode="single"] .memoir-edge.right { left: 100%; }
+.memoir-ground { position: absolute; top: 8px; bottom: -8px; border-radius: 4px; box-shadow: var(--fb-shadow-popup); z-index: 0; transition: opacity var(--fb-dur-slow) var(--fb-ease-flight); }
+.memoir-ground.right { left: 50%; right: 0; }
+.memoir-ground.left { left: 0; right: 50%; opacity: 0; }
+.memoir-ground.left[data-on] { opacity: 1; }
+/* While binding, the open book's right page is blank paper under the flying sheets. */
+.memoir[data-phase="gather"] .memoir-ground { background: var(--fb-surface); border: 1px solid var(--line); }
+/* The cover is already open: only the cover and the back board show, the pages are the flying sheets. */
+.memoir[data-phase="gather"] .memoir-leaves { opacity: 1; }
+.memoir[data-phase="gather"] .memoir-leaf:not([data-i="0"]) { visibility: hidden; }
+.memoir[data-mode="single"] .memoir-ground.right { left: 0; }
+.memoir[data-mode="single"] .memoir-ground.left { display: none; }
+
+/* Typography: a book page, not a web page. Chapters open with a number and title. */
+.memoir-text { font-size: var(--memoir-fs); line-height: 1.75; text-align: justify; hyphens: auto; display: flow-root; }
+.memoir-text p { margin: 0; text-indent: 2em; }
+.memoir-text p.cont { text-indent: 0; }
+.memoir-measure { position: absolute; left: -9999px; top: 0; visibility: hidden; pointer-events: none; }
+.memoir-chap-head { padding: 28px 0 32px; text-indent: 0; }
+.memoir-chap-head small { display: block; font-size: var(--fb-text-caption); letter-spacing: 0.08em; color: var(--fb-ink-muted); }
+.memoir-chap-head h2 { margin-top: 10px; font-size: 24px; font-weight: 500; line-height: 1.4; text-align: left; }
+.memoir-running { position: absolute; top: 20px; left: var(--page-px); right: var(--page-px); text-align: center; font-size: var(--fb-text-caption); letter-spacing: 0.08em; color: var(--fb-ink-faint); }
+.memoir-folio { position: absolute; bottom: 22px; font-size: var(--fb-text-caption); color: var(--fb-ink-faint); font-variant-numeric: tabular-nums; }
+.memoir-folio.right { right: var(--page-px); }
+.memoir-folio.left { left: var(--page-px); }
+.memoir-note { position: absolute; inset: auto var(--page-px) 52px; display: grid; gap: 8px; color: var(--fb-ink-muted); font-size: var(--fb-text-body); text-align: left; }
+.memoir-note p { font-size: var(--fb-text-title); color: var(--fb-ink); }
+.memoir-note small { font-size: var(--fb-text-caption); color: var(--fb-ink-faint); }
+.memoir-toc { height: 100%; display: flex; flex-direction: column; font-size: var(--fb-text-body); }
+.memoir-toc header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+.memoir-toc header h2 { font-size: var(--fb-text-title); font-weight: 500; }
+.memoir-toc small, .memoir-rail small { font-size: var(--fb-text-caption); color: var(--fb-ink-faint); font-variant-numeric: tabular-nums; }
+.memoir-toc ol { flex: 1; min-height: 0; overflow: hidden; }
+.memoir-toc li { border-top: 1px solid var(--line); opacity: 0; }
+.memoir[data-opened] .memoir-toc li { animation: rise-in 600ms var(--ease) both; animation-delay: calc(var(--i) * 45ms + 260ms); }
+.memoir-toc li a { display: flex; align-items: center; gap: 12px; min-height: var(--fb-row-height); border-radius: var(--fb-radius-control); }
+.memoir-toc li a:hover { background: var(--fb-hover); }
+.memoir-toc footer { padding-top: 12px; }
+
+/* Tipped-in photos and voice notes. Fixed heights: pagination measures these exact boxes. */
+.memoir-figure { margin: 14px 0; text-indent: 0; text-align: center; }
+.memoir-figure img { display: block; margin: 0 auto; box-sizing: border-box; object-fit: cover; border: 5px solid var(--fb-surface); outline: 1px solid var(--line); box-shadow: 0 1px 3px color-mix(in srgb, var(--fb-ink) 16%, transparent); -webkit-user-drag: none; }
+.memoir-figure figcaption { margin-top: 8px; font-size: var(--fb-text-caption); line-height: 1.5; color: var(--fb-ink-muted); text-align: center; text-wrap: balance; }
+.memoir-audio { display: flex; align-items: center; gap: 12px; height: 56px; margin: 14px 0; padding: 0 14px 0 10px; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--fb-radius-card); text-indent: 0; text-align: left; font-size: var(--fb-text-body); line-height: 1.4; }
+.memoir-audio-play { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--fb-radius-pill); background: var(--fb-ink); color: var(--fb-surface); transition: background-color var(--fb-dur-fast) ease; }
+.memoir-audio-play:hover { background: color-mix(in srgb, var(--fb-ink) 85%, white); }
+.memoir-audio-play[aria-pressed="true"] { background: var(--signal); }
+.memoir-audio-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.memoir-audio-body > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memoir-audio-body > i { display: block; height: 2px; border-radius: 1px; background: var(--line); position: relative; overflow: hidden; }
+.memoir-audio-body > i::after { content: ""; position: absolute; inset: 0; background: var(--fb-ink-muted); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+.memoir-audio small { flex: none; min-width: 3.2ch; text-align: right; font-size: var(--fb-text-caption); color: var(--fb-ink-faint); font-variant-numeric: tabular-nums; }
+
+/* Loose chapter sheets that gather into the book before it is bound. */
+.memoir-gather { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; z-index: 2; pointer-events: none; }
+.memoir[data-mode="single"] .memoir-gather { left: 0; width: 100%; }
+.memoir-sheet { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; padding: 28px 24px; border: 1px solid var(--line); border-radius: calc(var(--fb-radius-control) / 2); background: var(--fb-surface); box-shadow: var(--fb-shadow-card); }
+.memoir-sheet h2 { font-size: var(--fb-text-title); font-weight: 500; line-height: 1.5; }
+.memoir-sheet small { font-size: var(--fb-text-caption); letter-spacing: 0.08em; color: var(--fb-ink-muted); }
+.memoir-sheet > span { margin-top: auto; font-size: var(--fb-text-caption); color: var(--fb-ink-faint); }
+
+/* Chapter rail: the highlight is one retained element that glides between rows. */
+.memoir-rail { position: fixed; display: none; left: var(--fb-inset); top: var(--fb-panel-top); width: 15rem; padding: 6px; border-radius: var(--fb-radius-panel); z-index: var(--fb-z-rail); font-size: var(--fb-text-body); }
+.memoir[data-rail] .memoir-rail { display: block; }
+.memoir-rail-thumb { position: absolute; left: 6px; right: 6px; top: 6px; height: var(--fb-row-height); border-radius: var(--fb-radius-control); background: var(--fb-hover); transform: translateY(calc(var(--i) * var(--fb-row-height))); transition: transform var(--fb-dur-slow) var(--fb-ease-flight), opacity var(--fb-dur) ease; }
+.memoir-rail a { position: relative; display: flex; align-items: center; gap: 10px; height: var(--fb-row-height); padding: 0 12px; border-radius: var(--fb-radius-control); color: var(--fb-ink-muted); transition: color var(--fb-dur-fast) ease; }
+.memoir-rail a:hover, .memoir-rail a[aria-current="location"] { color: var(--fb-ink); }
+.memoir-rail a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memoir-turn { position: fixed; left: 50%; bottom: var(--fb-inset); translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: var(--fb-radius-pill); z-index: var(--fb-z-rail); font-size: var(--fb-text-caption); color: var(--fb-ink-muted); font-variant-numeric: tabular-nums; }
+.memoir-turn span { min-width: 4.5ch; text-align: center; }
+.memoir-turn .fb-icon-btn:disabled { opacity: 0.3; }
+.memoir-hint { position: fixed; left: 0; right: 0; bottom: 76px; text-align: center; font-size: var(--fb-text-caption); color: var(--fb-ink-faint); pointer-events: none; animation: fade-in 300ms var(--ease) both; }
+
+/* The memoir is an overlay like any panel: round close control, top left (the rail sits below it). */
+.memoir-close { position: fixed; top: var(--fb-inset); left: var(--fb-inset); z-index: var(--fb-z-rail); border-radius: var(--fb-radius-pill); }
+.memoir-toc footer { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Language and search stay reachable above the book. */
+body:has(.memoir) .fb-topbar-end { z-index: var(--fb-z-stage); }
+
+/* 起承转合 identity: one square four-line mark, warm paper and editorial serif type. */
+.brand-mark {
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  aspect-ratio: 1;
+  background: currentColor;
+  -webkit-mask: url("/brand/syuze-mark.svg") center / contain no-repeat;
+  mask: url("/brand/syuze-mark.svg") center / contain no-repeat;
+}
+.brand-wordmark { display: inline-flex; align-items: center; gap: 12px; color: var(--fb-ink); }
+.brand-name { font-family: var(--font-serif); font-size: 32px; line-height: 1; letter-spacing: -.045em; }
+.brand-chinese { border-left: 1px solid var(--line-strong); padding-left: 12px; font-family: var(--font-serif); font-size: 17px; letter-spacing: .18em; white-space: nowrap; }
+.auth-brand { margin-bottom: 8px; }
+.board-brand { position: fixed; top: var(--fb-inset); left: var(--fb-inset); z-index: var(--fb-z-chrome); pointer-events: none; }
+.board-brand .brand-mark { width: 18px; }
+.board-brand .brand-name { font-size: 25px; }
+.board-brand .brand-chinese { font-size: 13px; padding-left: 8px; }
+.board-brand .brand-wordmark { gap: 9px; }
+.spatial.dark + .board-brand .brand-wordmark { color: var(--fb-toolbar-ink); }
+
+.landing { min-height: 100dvh; display: flex; flex-direction: column; color: var(--fb-ink); }
+.landing-page { background: var(--fb-surface) url("/syuze_background.png") center / cover no-repeat; }
+.landing-wrap { width: 100%; margin-inline: auto; padding-inline: clamp(28px, 5vw, 80px); }
+.landing-header { display: flex; align-items: center; justify-content: space-between; padding-block: 32px; }
+.landing-header .brand-name { font-size: 26px; }
+.landing-header .brand-mark { width: 20px; }
+.landing-header .brand-chinese { font-size: 14px; }
+.landing-language { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: 12px; color: var(--fb-ink-muted); transition: color var(--fb-dur-fast) var(--ease); }
+.landing-language:hover { color: var(--fb-ink); }
+.landing-hero { flex: 1; display: flex; align-items: center; max-width: 780px; padding-block: 80px 120px; }
+.landing-copy { width: 100%; }
+.landing-title { font-size: clamp(68px, 7vw, 96px); line-height: 1.08; letter-spacing: -.045em; }
+.landing-title span, .landing-title em { display: block; }
+.landing-title em { font-weight: 400; line-height: 1.15; padding-bottom: .08em; }
+.landing-lede { margin-top: 28px; max-width: 310px; font-size: 14px; line-height: 1.9; color: var(--fb-ink-muted); text-wrap: pretty; }
+.landing-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 28px; margin-top: 36px; }
+.landing-actions .landing-start { min-height: 44px; height: 44px; padding-inline: 22px; gap: 24px; font-size: 12px; font-weight: 400; }
+.landing-watch { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; font-size: 12px; color: var(--fb-ink-muted); transition: color var(--fb-dur-fast) var(--ease); }
+.landing-watch:hover { color: var(--fb-ink); }
+.landing-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 24px 32px; font-family: var(--font-serif); font-size: 10px; letter-spacing: .12em; color: var(--fb-ink-muted); }
+:lang(zh-CN) .landing-title { line-height: 1.3; letter-spacing: -.025em; font-size: clamp(48px, 5.5vw, 72px); }
+:lang(zh-CN) .landing-title em { font-style: normal; }
+@media (max-width: 680px) {
+  .landing-header { padding-block: 20px; }
+  .landing-hero { padding-block: 64px 96px; }
+  .landing-title { font-size: clamp(62px, 16vw, 82px); }
+  :lang(zh-CN) .landing-title { font-size: clamp(46px, 12vw, 64px); }
+  .landing-lede { margin-top: 24px; max-width: 290px; }
+  .landing-actions { gap: 24px; margin-top: 30px; }
+  .landing-footer { padding-block: 20px 28px; font-size: 9px; }
+}
+
+.capture-brand-mark { width: 16px; margin-right: 4px; }
+body:has(.memoir) .board-brand { visibility: hidden; }
+@media (max-width: 680px) { .board-brand { display: none; } }
+
+.landing-signature { display: block; flex: none; width: 70px; height: auto; opacity: .75; }

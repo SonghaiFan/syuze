@@ -1,0 +1,6 @@
+import {createCardBodyEditor} from './document-body.js';
+
+// A retained document surface shared by Fragment, Plot and saved-source previews.
+export function mountDocumentCard(item,node,surface,{el,voiceBar,getDocument,checkpoint,save,render}){
+ const content=el('div',{class:'document-content','aria-hidden':'true'}),title=el('textarea',{class:'document-title',rows:'1','aria-label':'Title',tabindex:'-1',readonly:''});let body=el('div',{class:'rich-text','aria-label':'Document text',role:'textbox','aria-multiline':'true',contenteditable:'false',spellcheck:'true'});title.value=item.title;content.append(title);if(item.audioUrl||item.noteType==='voice')content.append(voiceBar(item));content.append(body);surface.append(content);const editor=createCardBodyEditor(body,item),mountedBody=editor.root;body=mountedBody;editor.load(item.text);node._document={content,title,body,editor,text:item.text};body.addEventListener('input',e=>{if(e.isComposing)return;if(body.closest('.document-view'))return;{const current=getDocument().items.find(i=>i.id===item.id),text=editor.value().slice(0,100000);if(current&&current.text!==text){checkpoint();current.text=text;node._document.text=text;save(1000);render(false);}}});title.addEventListener('input',e=>{title.style.height='auto';title.style.height=title.scrollHeight+'px';});
+}

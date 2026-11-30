@@ -1,0 +1,52 @@
+[
+  {
+    "key": "hero",
+    "title": "Hero",
+    "description": "The person at the heart of the story: their background, values and changes over time."
+  },
+  {
+    "key": "allies",
+    "title": "Allies",
+    "description": "People who offered support, companionship or guidance, and the moments that shaped those relationships."
+  },
+  {
+    "key": "enemies",
+    "title": "Enemies",
+    "description": "Challenges, conflicts and difficult relationships: what happened and how the person responded."
+  },
+  {
+    "key": "space",
+    "title": "Space",
+    "description": "Places that hold memories: their atmosphere, daily life and why they matter."
+  },
+  {
+    "key": "magic_object",
+    "title": "Magic Object",
+    "description": "Meaningful objects, how they came into the person’s life and the memories they carry."
+  },
+  {
+    "key": "subplot",
+    "title": "Subplot",
+    "description": "A parallel thread such as a friendship, hobby or family event that adds another perspective to the main story."
+  },
+  {
+    "key": "narrator",
+    "title": "Narrator",
+    "description": "Whose perspective tells the story, what they witnessed and how they feel about it now."
+  },
+  {
+    "key": "moodboard",
+    "title": "Moodboard",
+    "description": "Sensory details: colors, sounds, textures and feelings that bring a memory to life."
+  },
+  {
+    "key": "form",
+    "title": "Form",
+    "description": "How the story could be shared: a letter, diary, conversation or scene, and who it is for."
+  },
+  {
+    "key": "concept_theme",
+    "title": "Concept Theme",
+    "description": "The ideas and life lessons connecting these memories, and what the person hopes to pass on."
+  }
+]

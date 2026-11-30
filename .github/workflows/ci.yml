@@ -1,0 +1,25 @@
+name: Verify source release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:spatial
+      - run: npm run test:i18n
+      - run: npm run test:capture-board
+      - run: npm run test:guest-demo
+      - run: npm run build

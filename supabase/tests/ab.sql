@@ -1,0 +1,44 @@
+begin;
+insert into auth.users(id,email) values('50000000-0000-4000-8000-000000000001','ab-owner@example.invalid'),('50000000-0000-4000-8000-000000000002','ab-other@example.invalid');
+select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000001',true);
+do $$
+declare p uuid; f uuid; f2 uuid; f3 uuid; prompt public.interview_prompts; c public.capture_assets; a uuid; media_id uuid:=gen_random_uuid(); capture_id uuid:=gen_random_uuid(); object_key text; n bigint;
+begin
+ select id into p from public.create_personal_project('A/B rollback checks');
+ perform public.ensure_interview_folders(p);perform public.ensure_interview_folders(p);
+ if (select count(*) from public.folders where project_id=p and stage='assets')<>10 then raise exception 'Folder seed not idempotent'; end if;
+ select id into f from public.folders where project_id=p and stage='assets' and position=0;
+ select id into f2 from public.folders where project_id=p and stage='assets' and position=1;
+ select id into f3 from public.folders where project_id=p and stage='assets' and position=3;
+ prompt:=public.save_interview_prompt(f,'Who are you?','fallback');
+ if (public.save_interview_prompt(f,'Changed?','ai')).question<>'Who are you?' then raise exception 'Prompt regenerated'; end if;
+ begin perform public.set_interview_step(f3);raise exception 'Skipped step';exception when raise_exception then if sqlerrm<>'Proceed in folder order' then raise;end if;end;
+ perform public.set_interview_step(f2);
+ if not exists(select 1 from public.interview_progress where project_id=p and folder_id=f2)then raise exception 'Progress not saved';end if;
+ c:=public.create_capture(p,capture_id,prompt.id,'My original note',2,now());
+ perform public.create_capture(p,capture_id,prompt.id,'My original note',2,now());
+ begin perform public.create_capture(p,capture_id,prompt.id,'Changed note',2,now());raise exception 'Changed retry accepted';exception when raise_exception then if sqlerrm<>'Capture retry differs from saved content' then raise;end if;end;
+ select id into a from public.create_asset(p,'audio',media_id,'Voice',jsonb_build_object('capture_id',capture_id));
+ begin perform public.attach_capture_media(capture_id,media_id,0);raise exception 'Unverified attachment accepted';exception when raise_exception then if sqlerrm<>'Invalid capture attachment' then raise;end if;end;
+ object_key:=p::text||'/'||a::text||'/original';
+ insert into storage.objects(bucket_id,name,metadata) values('fabula-assets',object_key,'{"mimetype":"audio/wav","size":2048}');
+ perform public.complete_asset_upload(a,object_key,'audio/wav',2048);
+ perform public.attach_capture_media(capture_id,media_id,0);perform public.attach_capture_media(capture_id,media_id,0);
+ if (select count(*) from public.capture_media m where m.capture_id=c.id)<>1 then raise exception 'Attachment duplicated';end if;
+ if (select note from public.capture_assets where id=c.id)<>'My original note' then raise exception 'Note changed';end if;
+ c:=public.move_capture(c.id,1,null,-500,300);
+ if c.folder_id is not null or c.version<>2 then raise exception 'Move failed';end if;
+ begin perform public.move_capture(c.id,1,f,0,0);raise exception 'Stale layout accepted';exception when serialization_failure then null;end;
+ perform set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000002',true);
+ begin perform public.ensure_interview_folders(p);raise exception 'Foreign project seeded';exception when insufficient_privilege then null;end;
+ begin perform public.attach_capture_media(c.id,media_id,0);raise exception 'Foreign attachment accepted';exception when insufficient_privilege then null;end;
+ begin perform public.move_capture(c.id,2,f,0,0);raise exception 'Foreign layout changed';exception when insufficient_privilege then null;end;
+end $$;
+set local role authenticated;
+do $$ begin
+ if exists(select 1 from public.capture_assets where note='My original note') then raise exception 'RLS exposed another project capture'; end if;
+ if exists(select 1 from public.interview_prompts where question='Who are you?') then raise exception 'RLS exposed another project question'; end if;
+ if has_function_privilege('anon','public.create_capture(uuid,uuid,uuid,text,integer,timestamptz)','execute') then raise exception 'Anonymous mutation permission'; end if;
+end $$;
+reset role;
+rollback;

@@ -1,0 +1,31 @@
+begin;
+insert into auth.users(id,email) values('60000000-0000-4000-8000-000000000001','folders-owner@example.invalid'),('60000000-0000-4000-8000-000000000002','folders-other@example.invalid');
+select set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000001',true);
+do $$
+declare p uuid; f public.folders%rowtype; prompt public.interview_prompts%rowtype; c public.capture_assets%rowtype;
+begin
+ select id into p from public.create_personal_project('Folder layout regression');
+ perform public.ensure_interview_folders(p);
+ select * into f from public.folders where project_id=p and stage='assets' and position=0;
+ if f.x is not null or f.y is not null or not f.is_visible then raise exception 'Unexpected initial layout'; end if;
+ prompt:=public.save_interview_prompt(f.id,'Original question?','fallback');
+ c:=public.create_capture(p,gen_random_uuid(),prompt.id,'Keep this content',0,now());
+ f:=public.update_folder_layout(f.id,1,-350,600);
+ if f.x<>-350 or f.y<>600 or f.version<>2 or f.position<>0 then raise exception 'Move failed or changed interview order'; end if;
+ f:=public.update_folder_layout(f.id,2,null,null,false);
+ if f.is_visible or f.x<>-350 or f.version<>3 then raise exception 'Hide changed layout'; end if;
+ if not exists(select 1 from public.capture_assets where id=c.id and folder_id=f.id and note='Keep this content') then raise exception 'Hiding lost content'; end if;
+ perform public.ensure_interview_folders(p);
+ if not exists(select 1 from public.folders where id=f.id and x=-350 and not is_visible) then raise exception 'Seeding reset folder'; end if;
+ begin perform public.update_folder_layout(f.id,1,0,0);raise exception 'Stale move accepted';exception when serialization_failure then null;end;
+ begin perform public.update_folder_layout(f.id,3,'NaN'::double precision,0);raise exception 'NaN accepted';exception when raise_exception then if sqlerrm<>'Invalid folder position' then raise;end if;end;
+ f:=public.update_folder_layout(f.id,3,null,null,true);
+ if not f.is_visible or f.x<>-350 or (select count(*) from public.folders where project_id=p and stage='assets' and step_key='hero')<>1 then raise exception 'Show duplicated/reset folder'; end if;
+ if (select question from public.interview_prompts where id=prompt.id)<>'Original question?' then raise exception 'Layout changed question'; end if;
+ update public.project_members set role='contributor' where project_id=p and user_id=auth.uid();
+ begin perform public.update_folder_layout(f.id,4,0,0);raise exception 'Contributor moved folder';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','60000000-0000-4000-8000-000000000002',true);
+ begin perform public.update_folder_layout(f.id,4,0,0);raise exception 'Foreign project changed';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.update_folder_layout(uuid,bigint,double precision,double precision,boolean)','execute') then raise exception 'Anonymous mutation permission'; end if;
+end $$;
+rollback;

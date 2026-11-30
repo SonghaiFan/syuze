@@ -1,0 +1,98 @@
+.rich-text{flex:1;min-height:0;overflow:auto;font-size:17px;line-height:1.75;overflow-wrap:anywhere}
+.rich-text p{margin:0 0 .8em}.rich-text h1,.rich-text h2,.rich-text h3{line-height:1.25;letter-spacing:-.035em;margin:.8em 0 .4em}.rich-text pre{white-space:pre-wrap;padding:15px;background:#20282d08;border-radius:8px}.rich-text code{font-family:monospace;font-size:.9em}.rich-text blockquote{border-left:3px solid #ccd2d2;padding-left:16px;margin-left:0;color:#788080}
+@media(max-width:600px){.rich-text{font-size:16px}}
+
+
+#edit-title{resize:none;overflow:hidden;line-height:1.2;min-height:1.2em;box-sizing:border-box}
+
+.rich-text a{color:inherit;text-underline-offset:3px}
+
+.rich-text{outline:none;white-space:pre-wrap;caret-color:#252b2e;padding:2px 4px 40px;tab-size:2}.rich-text:empty:before{content:"Start writing…";color:#939b9b;pointer-events:none}.rich-list-item{position:relative;padding-left:1.4em}.rich-list-item:before{content:attr(data-marker);position:absolute;left:0}.rich-text p:has(>br:only-child){margin:0;min-height:1em}
+
+.rich-text[hidden]{display:none}
+
+.notes-toolbar{display:flex;flex:none;align-items:center;gap:4px;padding:5px;background:#eef0ef;border-radius:13px;width:max-content;max-width:100%;overflow-x:auto;margin:0 0 18px}
+.notes-toolbar button{flex:none;border:0;background:transparent;color:#465052;width:36px;height:34px;border-radius:8px;font-size:16px;cursor:pointer}.notes-toolbar button:hover,.notes-toolbar button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #18202810}.notes-toolbar button[data-command=bold]{font-weight:700}.notes-toolbar button[data-command=italic]{font-style:italic}.notes-toolbar button[data-command=underline]{text-decoration:underline}.notes-toolbar button[data-command=strike]{text-decoration:line-through}.notes-toolbar[hidden]{display:none}
+.rich-check-item{position:relative;padding-left:1.5em}.rich-check-item:before{content:'';position:absolute;left:0;top:.55em;width:.8em;height:.8em;border:1px solid #b5bfbd;border-radius:3px;cursor:pointer}.rich-check-item[data-check=checked]:before{content:'✓';font-size:.8em;line-height:1;background:#dce3df}.rich-check-item[data-check=checked]{color:#83908b}.rich-text mark{background:#fff0a5;color:inherit}
+
+.document-content{display:flex;flex-direction:column;transform-origin:0 0;color:#252b2e}.document-title{display:block;resize:none;overflow:hidden;flex:none;width:100%;border:0;outline:none;background:none;color:inherit;font:500 36px/1.2 inherit;letter-spacing:-1px;margin:0 0 24px;padding:0}.document-content .rich-text{flex:1;min-height:0;font-size:17px;line-height:1.75}.item.note .surface{position:relative;padding:0;border-radius:16px;background:#fff}.item.note .document-content{position:absolute;left:0;top:0;pointer-events:none}.document-content[data-open]{position:absolute;left:0;top:0;z-index:1}.document-content #edit-title{margin-bottom:24px}.document-content .document-title{font-family:inherit;font-size:36px;font-weight:500;line-height:1.2}.document-content:not([data-open]) .rich-text{overflow:visible;min-height:0;padding-bottom:0}
+.document-content .document-title,.document-content #edit-title{font-size:36px;line-height:1.2;letter-spacing:-1px}
+@media(max-width:600px){.document-content .document-title,.document-content #edit-title{font-size:29px}.document-content .rich-text{font-size:16px}}
+
+.notes-toolbar{position:fixed;box-sizing:border-box;width:436px;max-width:calc(100vw - 20px);height:58px;gap:0;padding:10px;margin:0;border-radius:17px;transform:none;will-change:top,opacity}
+.notes-toolbar button{width:52px;height:38px;flex:0 0 52px}.notes-toolbar button:disabled{opacity:.35;cursor:default}
+
+.item.note .rich-check-item{pointer-events:auto}
+
+/* The shared sheet hands back atomically, without the canvas opacity fade. */
+.item.note[data-document-transition]{transition:filter .22s ease}
+
+
+.item.sticky [contenteditable="false"]{cursor:default;user-select:none}
+.item.sticky [contenteditable="true"],.item.sticky [contenteditable="plaintext-only"]{outline:none;cursor:text;user-select:text;caret-color:#252b2e}
+
+.item.sticky .surface{display:flex;flex-direction:column}
+.item.sticky .item-title{flex:none}
+.item.sticky .item-body.rich-text{flex:1;min-height:0;overflow:auto;padding:0;font-size:11px;line-height:1.65}
+.item.sticky .rich-text h1{font-size:2.3em}.item.sticky .rich-text h2{font-size:1.8em}.item.sticky .rich-text h3{font-size:1.4em}
+.item.sticky .rich-text p{margin:0 0 .7em}
+.item.sticky .rich-text pre{padding:8px}
+.item.sticky .rich-list-item:before{color:#8ea498}
+.item.sticky .rich-check-item[data-check=checked]{text-decoration:line-through}
+
+/* MDXEditor is mounted once; its actual Lexical surface is the shared text node. */
+.mdxeditor-host{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.mdxeditor-host>.mdx-lite,.mdx-lite .mdxeditor-root-contenteditable,.mdx-lite .mdxeditor-contenteditable-wrapper{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.mdx-lite{font-family:inherit;font-size:inherit;color:inherit;background:transparent}
+.mdx-lite [data-lexical-editor]{box-sizing:border-box;flex:1;min-height:0;width:100%;outline:none;overflow:auto;padding:2px 4px 40px;font-family:inherit;color:inherit}
+.document-content:not([data-open]) .mdx-lite [data-lexical-editor]{overflow:visible;padding-bottom:0}
+.item.sticky .mdx-lite [data-lexical-editor]{padding:0;font-size:11px;line-height:1.65}
+.item.sticky .mdx-lite{font-size:11px;line-height:1.65}
+.mdx-lite .rich-text ul,.mdx-lite .rich-text ol{padding-left:1.5em;margin:.5em 0 .9em;white-space:normal}
+.mdx-lite .rich-text li{margin:.25em 0}
+.mdx-lite .rich-text li>p{margin:0}
+.mdx-lite .rich-text li[role=checkbox]{padding-left:1.6em}
+.mdx-lite .rich-text li[aria-checked=true]{color:#8a938d;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:#a2aaa5}
+.mdx-lite .lite-code{display:block;box-sizing:border-box;width:100%;resize:none;border:0;outline:none;padding:12px;border-radius:8px;background:#20282d08;color:inherit;font: .9em/1.5 monospace}
+.mdx-lite .lite-highlight{background:#fff0a5}
+.mdx-lite .rich-text a{color:inherit}
+
+
+/* List markers align with the page's text edge, rather than indenting the list. */
+.mdx-lite .rich-text ul,.mdx-lite .rich-text ol{padding-left:0;margin-left:0}
+.mdx-lite .rich-text li{position:relative;list-style:none;padding-left:1.6em}
+.mdx-lite .rich-text ul>li:not([role=checkbox]):before{content:'•';position:absolute;left:0;top:0;width:1em;color:#8ea297}
+.mdx-lite .rich-text ol>li:before{content:counter(list-item);position:absolute;left:0;top:0;width:1.2em;color:#8ea297;font-variant-numeric:tabular-nums}
+.mdx-lite .rich-text li>ul,.mdx-lite .rich-text li>ol{margin-left:0}
+.mdx-lite .rich-text li:has(>ul):not(:has(>span)):not(:has(>p)):before,.mdx-lite .rich-text li:has(>ol):not(:has(>span)):not(:has(>p)):before{content:none}
+
+/* A shared marker column: boxes, ticks and the first text line share a center. */
+.mdx-lite .rich-text li[role=checkbox]{--check-size:.95em;margin-inline:0;padding-inline:1.6em 0;line-height:inherit}
+.mdx-lite .rich-text li[role=checkbox]:before{box-sizing:border-box;width:var(--check-size);height:var(--check-size);left:0;right:auto;top:calc((1lh - var(--check-size))/2);margin:0;border:1px solid #b8bfbb;border-radius:.22em;background:transparent;box-shadow:none;transition:background-color .12s,border-color .12s}
+.mdx-lite .rich-text li[aria-checked=true]:after{box-sizing:border-box;left:0;right:auto;top:calc((1lh - var(--check-size))/2);width:var(--check-size);height:var(--check-size);border:0;margin:0;transform:none;background:#fff;clip-path:polygon(19% 47%,28% 38%,43% 54%,75% 22%,84% 31%,43% 73%)}
+
+.mdx-lite .rich-text li[aria-checked=true]:before{background:#424a46;border-color:#424a46}
+.mdx-lite .rich-text li[role=checkbox]:hover:before{border-color:#87918b}
+.mdx-lite .rich-text li[role=checkbox]:focus-visible:before{outline:1px solid #87918b;outline-offset:2px;box-shadow:none}
+
+/* One body type scale for document text and image-led documents. */
+.mdx-lite .document-body{font-size:17px;line-height:1.75}
+@media(max-width:600px){.mdx-lite .document-body{font-size:16px}}
+
+/* The same explicit dismiss control in both document presentations. */
+.presentation-close,.document-editor #close-editor{position:fixed;right:24px;top:24px;left:auto;z-index:5;display:grid;place-items:center;width:35px;height:35px;padding:0;border-radius:50%;background:transparent;color:#8a9295;font-family:inherit;font-size:27px;line-height:1}
+
+/* Both kinds use this single document page and body projection. */
+#editor.document-view{position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;max-width:none;max-height:none;min-width:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;transform:none;color:#252b2e}
+#editor.document-view::backdrop{background:#fff;opacity:var(--document-reveal,0);backdrop-filter:none}
+#editor.document-view>.editor-shell{display:none}
+.document-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
+.document-page{position:relative;min-height:100%;width:100%}
+.document-stage{display:block;position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.document-stage.image-stage{background:transparent}
+.document-stage img{display:block;width:100%;height:100%;object-fit:cover}
+.document-body-viewport{position:absolute;overflow:clip;pointer-events:auto;padding:0}
+.document-view .document-content,.document-view .mdxeditor-host,.document-view .mdx-lite,.document-view .mdxeditor-root-contenteditable,.document-view .mdxeditor-contenteditable-wrapper{display:block;flex:none;height:auto;max-height:none;overflow:visible}
+.document-view .document-content .rich-text{overflow:visible;min-height:0}
+.document-view .notes-toolbar{z-index:4}
+.image-note .rich-text:empty:before,.image-note .rich-text:has(>p:only-child>br:only-child):before{content:'Write a note…';position:absolute;left:0;top:0;color:#a2a7a9;pointer-events:none}

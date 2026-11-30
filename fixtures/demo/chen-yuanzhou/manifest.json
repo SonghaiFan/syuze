@@ -1,0 +1,109 @@
+{
+  "id": "chen-yuanzhou-v1",
+  "fictional": true,
+  "capturedAt": "2026-10-15T03:00:00.000Z",
+  "items": [
+    {
+      "key": "portrait-photo",
+      "kind": "image",
+      "folder": "hero",
+      "title": "陈远舟 · 手艺还在 · 虚构示例",
+      "file": "portrait.png",
+      "mime": "image/png"
+    },
+    {
+      "key": "portrait-note",
+      "kind": "text",
+      "folder": "hero",
+      "title": "陈远舟 · 手艺还在",
+      "text": "陈远舟 · 手艺还在\n\n我叫陈远舟，今年七十四岁。年轻时在苏州做木匠，退休后和老伴搬来墨尔本，离女儿近一点。现在手慢了，眼睛也要借副老花镜，可摸到一块好木头，还是会先想它能变成什么。\n\n〔虚构 Demo 故事〕"
+    },
+    {
+      "key": "workshop-photo",
+      "kind": "image",
+      "folder": "space",
+      "title": "河边的第一间木工房 · 虚构示例",
+      "file": "workshop.png",
+      "mime": "image/png"
+    },
+    {
+      "key": "workshop-note",
+      "kind": "text",
+      "folder": "space",
+      "title": "河边的第一间木工房",
+      "text": "河边的第一间木工房\n\n一九七八年，我在河边租下半间铺子。第一笔生意是给邻居做小板凳，量了三遍，腿还是短了一点。师父没有骂我，只把刨子放回我手里，说：慢一点，木头不会催你。\n\n〔虚构 Demo 故事〕"
+    },
+    {
+      "key": "afternoon-tea-photo",
+      "kind": "image",
+      "folder": "allies",
+      "title": "桂兰总给我留一杯茶 · 虚构示例",
+      "file": "afternoon-tea.png",
+      "mime": "image/png"
+    },
+    {
+      "key": "afternoon-tea-note",
+      "kind": "text",
+      "folder": "allies",
+      "title": "桂兰总给我留一杯茶",
+      "text": "桂兰总给我留一杯茶\n\n桂兰教了三十多年小学，最会把难懂的事情说得简单。每次我为一件活儿犯愁，她就端茶过来，陪我坐一会儿。我们结婚四十八年，她到现在还说，我做的第一把椅子坐起来最舒服。\n\n〔虚构 Demo 故事〕"
+    },
+    {
+      "key": "blue-boat-photo",
+      "kind": "image",
+      "folder": "magic_object",
+      "title": "那只掉漆的小蓝船 · 虚构示例",
+      "file": "blue-boat.png",
+      "mime": "image/png"
+    },
+    {
+      "key": "blue-boat-note",
+      "kind": "text",
+      "folder": "magic_object",
+      "title": "那只掉漆的小蓝船",
+      "text": "那只掉漆的小蓝船\n\n这只船是女儿小时候，我用剩下的木料做的。她搬家时一直带着它，船帆换过两次，蓝漆却舍不得重刷。那些划痕都在，像一家人留下的记号。\n\n〔虚构 Demo 故事〕"
+    },
+    {
+      "key": "granddaughter-photo",
+      "kind": "image",
+      "folder": "subplot1",
+      "title": "等风来，不着急 · 虚构示例",
+      "file": "granddaughter.png",
+      "mime": "image/png"
+    },
+    {
+      "key": "granddaughter-note",
+      "kind": "text",
+      "folder": "subplot1",
+      "title": "等风来，不着急",
+      "text": "等风来，不着急\n\n孙女安安问我，船没有电池怎么走。我说靠风，也靠一点耐心。雨停后，我们把修好的船放到岸边，看它慢慢转过头。那天下午我忽然觉得，搬到一个陌生地方，也可以重新开始。\n\n〔虚构 Demo 故事〕"
+    },
+    {
+      "key": "voice-introduction",
+      "kind": "audio",
+      "folder": "hero",
+      "title": "我的名字与手艺 · 合成语音 Demo",
+      "file": "voice-introduction.wav",
+      "mime": "audio/wav",
+      "scriptFile": "voice-introduction.txt"
+    },
+    {
+      "key": "voice-companion",
+      "kind": "audio",
+      "folder": "allies",
+      "title": "那一杯茶 · 合成语音 Demo",
+      "file": "voice-companion.wav",
+      "mime": "audio/wav",
+      "scriptFile": "voice-companion.txt"
+    },
+    {
+      "key": "voice-new-start",
+      "kind": "audio",
+      "folder": "subplot1",
+      "title": "它认识路 · 合成语音 Demo",
+      "file": "voice-new-start.wav",
+      "mime": "audio/wav",
+      "scriptFile": "voice-new-start.txt"
+    }
+  ]
+}

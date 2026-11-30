@@ -1,0 +1,40 @@
+begin;
+insert into auth.users(id,email) values('61000000-0000-4000-8000-000000000001','items-owner@example.invalid'),('61000000-0000-4000-8000-000000000002','items-other@example.invalid');
+select set_config('request.jwt.claim.sub','61000000-0000-4000-8000-000000000001',true);
+do $$
+declare p uuid; f public.folders%rowtype; prompt public.interview_prompts%rowtype; c public.capture_assets%rowtype; a public.assets%rowtype; l public.capture_item_layouts%rowtype; b jsonb; saved jsonb; cmd uuid:=gen_random_uuid(); doc jsonb;
+begin
+ select id into p from public.create_personal_project('Asset items regression');
+ perform public.ensure_interview_folders(p);
+ select * into f from public.folders where project_id=p and stage='assets' and position=0;
+ prompt:=public.save_interview_prompt(f.id,'A moment?','fallback');
+ c:=public.create_capture(p,gen_random_uuid(),prompt.id,'Original words',2,now());
+ a:=public.create_asset(p,'audio',gen_random_uuid(),'Voice',jsonb_build_object('capture_id',c.id),now());
+ l:=public.move_capture_item(c.id,a.id::text,0,null,540,30);
+ if l.version<>1 then raise exception 'First layout failed';end if;
+ l:=public.move_capture_item(c.id,'note',0,f.id,20,30);
+ if (select folder_id from public.capture_item_layouts where capture_id=c.id and item_key=a.id::text) is not null then raise exception 'Sibling moved';end if;
+ if (select note from public.capture_assets where id=c.id)<>'Original words' or (select version from public.capture_assets where id=c.id)<>1 then raise exception 'Source mutated';end if;
+ begin perform public.move_capture_item(c.id,'note',0,null,0,0);raise exception 'Stale move accepted';exception when serialization_failure then null;end;
+ begin perform public.move_capture_item(c.id,gen_random_uuid()::text,0,null,0,0);raise exception 'Wrong source accepted';exception when raise_exception then if sqlerrm<>'Invalid asset item' then raise;end if;end;
+ begin perform public.move_capture_item(c.id,'note',1,null,'NaN',0);raise exception 'NaN accepted';exception when raise_exception then if sqlerrm<>'Invalid position' then raise;end if;end;
+ b:=public.read_spatial_board(p);
+ doc:=jsonb_build_object('schemaVersion',2,'items',jsonb_build_array(jsonb_build_object('id','n','type','sticky','x',10,'y',20,'width',180,'height',132,'text','A note','title','','folderId','folder:'||f.id)));
+ saved:=public.save_spatial_board(p,1,cmd,doc);
+ if saved#>>'{document,items,0,text}'<>'A note' or (saved->>'version')::int<>2 then raise exception 'Native save failed';end if;
+ if public.save_spatial_board(p,1,cmd,doc)<>saved then raise exception 'Replay failed';end if;
+ begin perform public.save_spatial_board(p,1,gen_random_uuid(),doc);raise exception 'Stale board accepted';exception when serialization_failure then null;end;
+ begin perform public.save_spatial_board(p,2,gen_random_uuid(),'{"schemaVersion":1,"placedCards":[],"stickyNotes":[],"imageStickers":[]}');raise exception 'Old format accepted';exception when raise_exception then if sqlerrm<>'Invalid Spatial document' then raise;end if;end;
+ update public.projects set ai_enabled=true where id=p;
+ -- Transitioning saved raw audio no longer enqueues transcription.
+ update public.assets set state='ready' where id=a.id;
+ if exists(select 1 from public.jobs where project_id=p and type='transcribe') then raise exception 'Raw audio auto-transcribed';end if;
+ update public.project_members set role='viewer' where project_id=p and user_id=auth.uid();
+ begin perform public.move_capture_item(c.id,'note',1,null,0,0);raise exception 'Viewer moved asset';exception when insufficient_privilege then null;end;
+ begin perform public.save_spatial_board(p,2,gen_random_uuid(),doc);raise exception 'Viewer edited board';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','61000000-0000-4000-8000-000000000002',true);
+ begin perform public.read_spatial_board(p);raise exception 'Foreign board read';exception when insufficient_privilege then null;end;
+ begin perform public.move_capture_item(c.id,'note',1,null,0,0);raise exception 'Foreign move';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.move_capture_item(uuid,text,bigint,uuid,double precision,double precision)','execute') then raise exception 'Anonymous mutation';end if;
+end $$;
+rollback;

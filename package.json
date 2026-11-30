@@ -1,0 +1,60 @@
+{
+  "name": "syuze",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "dev:local": "node scripts/dev-local.mjs",
+    "dev:mobile": "node scripts/dev-local.mjs --mobile",
+    "dev:https": "HTTPS=1 node server.js",
+    "dev:next": "next dev",
+    "build": "next build",
+    "brand:assets": "node scripts/build-brand-assets.mjs",
+    "start": "NODE_ENV=production node server.js",
+    "lint": "tsc --noEmit",
+    "test:folders": "node scripts/check-board-style.cjs && node scripts/check-p1.mjs --folders",
+    "test:spatial-import": "python3 -B scripts/test-spatial-import.py",
+    "test:capture-board": "node scripts/check-capture-board.cjs",
+    "test:spatial": "node --test scripts/spatial-tests/*.mjs",
+    "test:i18n": "node scripts/check-i18n.cjs",
+    "test:board-style": "node scripts/check-board-style.cjs",
+    "test:ab": "node scripts/check-p1.mjs --ab",
+    "test:p0": "node scripts/check-p0.cjs",
+    "test:p1": "node scripts/check-p1.mjs",
+    "test:p2": "node scripts/check-p1.mjs --p2",
+    "test:p3": "node scripts/check-transcription.mjs && node scripts/check-p1.mjs --p3",
+    "test:asset-items": "node scripts/check-p1.mjs --asset-items",
+    "test:story": "node scripts/check-p1.mjs --story",
+    "demo:blueboat": "node scripts/seed-blueboat.mjs",
+    "demo:reset": "node scripts/reset-demo.mjs",
+    "test:story-ux": "node scripts/check-p1.mjs --spatial-story",
+    "test:development": "node scripts/check-p1.mjs --development",
+    "test:guest-demo": "node scripts/check-guest-demo.cjs",
+    "notices": "node scripts/generate-third-party-licenses.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.117.3",
+    "next": "^15.5.12",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "uuid": "^11.0.5",
+    "zustand": "^5.0.11"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/uuid": "^10.0.0",
+    "postcss": "^8.5.34",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  },
+  "license": "MIT",
+  "overrides": {
+    "postcss": "$postcss"
+  }
+}
